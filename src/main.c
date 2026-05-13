@@ -3,11 +3,14 @@
 #include <string.h>
 #include <stddef.h>
 #include <stdbool.h>
+#include <unistd.h>
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 
 void usage_print(int argc, char** argv) {
+	(void)argc;
+	(void)argv;
 	printf("-----Usage-----\n");
 	printf("jarvis [project|build|run|task]\n");
 	printf("---------------\n");
@@ -95,8 +98,20 @@ int main(int argc, char** argv) {
 		current_arg ++;
 	}
 
-	if(argc > current_arg && strcmp(argv[current_arg], "task") == 0) {
-		current_arg ++;
+	if(argc >= current_arg) {
+		if(strcmp(argv[current_arg], "task") == 0) {
+			current_arg ++;
+		}
+		else if(argc > current_arg + 1 && strcmp(argv[current_arg], "nav") == 0) {
+			current_arg ++;
+			char nav_path[256];
+			snprintf(nav_path, sizeof(nav_path), "/home/obed/projects/c/%s", argv[current_arg]);
+
+			if(chdir(nav_path) != 0 ) {
+				perror("Trying to navigate to a directory that does not exist");
+			}
+			return 0;
+		}
 	}
 	else {
 		return 0;
@@ -155,6 +170,10 @@ int main(int argc, char** argv) {
 				printf("--------------\n");
 				break;
 			}
+		}
+
+		if(!found_task) {
+			printf("Couldn't find task '%s'!\n", argv[current_arg]);
 		}
 
 		fclose(jarvisfile_fptr);

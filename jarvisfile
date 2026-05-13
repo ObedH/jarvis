@@ -3,3 +3,6 @@ gcc -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined -g -o ./build/
 
 task run:
 ./build/jarvis
+
+task hello:
+echo "hello"
